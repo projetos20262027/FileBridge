@@ -2,568 +2,739 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FileBridge - Transferência entre Dispositivos</title>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>São Cipriano Poderoso  Portal de Fé</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5.0.0/index.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/lora@5.0.0/index.css" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #d4a843;
+            --gold-light: #f0d078;
+            --gold-dark: #a07828;
+            --purple-deep: #1a0a2e;
+            --purple: #2d1b4e;
+            --purple-light: #4a2d73;
+            --white: #f5f0e8;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Lora', serif;
+            background: var(--purple-deep);
+            color: var(--white);
             min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://image.qwenlm.ai/public_source/81f2ca09-4e8a-42eb-9002-aecf82cde518/14dcab48d-02b4-4a16-9fd3-69e6c19ee470.png') center center / cover no-repeat;
+            filter: brightness(0.35) saturate(1.2);
+            z-index: 0;
+        }
+
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--gold);
+            opacity: 0;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) scale(1);
+            }
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 2;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 15px;
-            color: white;
-        }
-        .container {
-            width: 100%;
-            max-width: 500px;
-            margin-top: 20px;
-        }
-        h1 {
-            text-align: center;
-            font-size: 1.8rem;
-            margin-bottom: 8px;
-        }
-        .subtitle {
-            text-align: center;
-            opacity: 0.9;
-            margin-bottom: 25px;
-            font-size: 0.9rem;
-        }
-        .card {
-            background: rgba(255,255,255,0.95);
-            border-radius: 20px;
+            justify-content: center;
+            min-height: 100vh;
             padding: 20px;
-            color: #333;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            margin-bottom: 15px;
         }
-        .upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 35px 15px;
+
+        .card {
+            background: linear-gradient(145deg, rgba(26, 10, 46, 0.92), rgba(45, 27, 78, 0.88));
+            border: 1px solid rgba(212, 168, 67, 0.3);
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 420px;
+            width: 100%;
             text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: #f8f9ff;
+            backdrop-filter: blur(10px);
+            box-shadow:
+                0 0 40px rgba(212, 168, 67, 0.15),
+                0 0 80px rgba(212, 168, 67, 0.05),
+                inset 0 1px 0 rgba(212, 168, 67, 0.2);
+            animation: cardAppear 1.2s ease-out;
             position: relative;
             overflow: hidden;
         }
-        .upload-area:hover {
-            background: #eef1ff;
-            border-color: #764ba2;
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--gold), transparent, var(--gold), transparent);
+            border-radius: 21px;
+            z-index: -1;
+            opacity: 0.3;
+            animation: borderGlow 4s ease-in-out infinite;
         }
-        .upload-area.uploading {
-            pointer-events: none;
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        @keyframes cardAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .ornament-top {
+            width: 120px;
+            height: 30px;
+            margin: 0 auto 15px;
             opacity: 0.7;
         }
-        .upload-icon {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+
+        .profile-image-wrapper {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark), var(--gold-light), var(--gold));
+            background-size: 300% 300%;
+            animation: gradientShift 4s ease infinite;
+            box-shadow: 0 0 30px rgba(212, 168, 67, 0.4);
         }
-        .upload-text {
-            color: #555;
-            font-size: 1rem;
-            font-weight: 600;
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
-        .upload-hint {
-            color: #888;
-            font-size: 0.8rem;
-            margin-top: 6px;
-        }
-        input[type="file"] { display: none; }
-        
-        .progress-container {
-            margin-top: 15px;
-            display: none;
-        }
-        .progress-bar {
+
+        .profile-image {
             width: 100%;
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 3px;
-            overflow: hidden;
-        }
-        .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            width: 0%;
-            transition: width 0.3s;
-            border-radius: 3px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background: var(--purple-deep);
         }
-        .progress-text {
-            text-align: center;
-            font-size: 0.8rem;
-            color: #667eea;
-            margin-top: 5px;
+
+        .profile-image svg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+        }
+
+        .profile-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-light));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmerText 3s linear infinite;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .profile-subtitle {
+            font-family: 'Lora', serif;
+            font-size: 0.85rem;
+            color: rgba(245, 240, 232, 0.7);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .divider {
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 0 auto 25px;
+            opacity: 0.5;
+        }
+
+        .message-box {
+            background: rgba(212, 168, 67, 0.06);
+            border: 1px solid rgba(212, 168, 67, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .message-box .quote-icon {
+            font-size: 2rem;
+            color: var(--gold);
+            opacity: 0.4;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            font-family: 'Lora', serif;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(245, 240, 232, 0.9);
+            font-style: italic;
+        }
+
+        .message-text strong {
+            color: var(--gold-light);
+            font-style: normal;
+        }
+
+        .blessing-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.05rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .cta-section {
+            margin-top: 10px;
+        }
+
+        .cta-text {
+            font-family: 'Lora', serif;
+            font-size: 0.9rem;
+            color: rgba(245, 240, 232, 0.8);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .cta-text span {
+            color: var(--gold-light);
             font-weight: 600;
         }
-        
-        .file-list { margin-top: 15px; }
-        .file-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: #f0f2ff;
-            padding: 12px;
-            border-radius: 12px;
-            margin-bottom: 10px;
-            animation: slideIn 0.3s ease;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .file-info {
-            display: flex;
+
+        .cta-button {
+            display: inline-flex;
             align-items: center;
             gap: 10px;
-            flex: 1;
-            min-width: 0;
+            padding: 16px 40px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--purple-deep);
+            background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow:
+                0 4px 15px rgba(212, 168, 67, 0.4),
+                0 0 30px rgba(212, 168, 67, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: ctaPulse 2s ease-in-out infinite;
         }
-        .file-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow:
+                0 8px 25px rgba(212, 168, 67, 0.5),
+                0 0 50px rgba(212, 168, 67, 0.25);
+        }
+
+        .cta-button:active {
+            transform: translateY(-1px) scale(1.01);
+        }
+
+        @keyframes ctaPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(212, 168, 67, 0.4), 0 0 30px rgba(212, 168, 67, 0.15); }
+            50% { box-shadow: 0 4px 20px rgba(212, 168, 67, 0.6), 0 0 50px rgba(212, 168, 67, 0.3); }
+        }
+
+        .cta-button .arrow {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .cta-button:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .social-link {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid rgba(212, 168, 67, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
-            flex-shrink: 0;
-        }
-        .video-icon { background: #ff6b6b; }
-        .audio-icon { background: #4ecdc4; }
-        .image-icon { background: #feca57; }
-        .file-details { min-width: 0; }
-        .file-name {
-            font-weight: 600;
-            color: #333;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 180px;
-            font-size: 0.9rem;
-        }
-        .file-size {
-            color: #888;
-            font-size: 0.75rem;
-            margin-top: 2px;
-        }
-        .file-actions {
-            display: flex;
-            gap: 6px;
-        }
-        .btn {
-            padding: 8px 12px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all 0.2s;
+            color: var(--gold);
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+            transition: all 0.3s ease;
+            background: rgba(212, 168, 67, 0.05);
         }
-        .btn-download {
-            background: #667eea;
-            color: white;
+
+        .social-link:hover {
+            background: rgba(212, 168, 67, 0.15);
+            border-color: var(--gold);
+            transform: translateY(-2px);
         }
-        .btn-copy {
-            background: #48bb78;
-            color: white;
-        }
-        .btn-remove {
-            background: #fc8181;
-            color: white;
-            padding: 8px;
-        }
-        
-        .share-card {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border-radius: 15px;
-            padding: 20px;
-            margin-top: 15px;
-        }
-        .share-title {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .share-url {
-            background: rgba(255,255,255,0.2);
-            padding: 12px;
-            border-radius: 10px;
-            font-family: monospace;
-            font-size: 0.85rem;
-            word-break: break-all;
-            margin-bottom: 10px;
-            border: 2px dashed rgba(255,255,255,0.3);
-        }
-        .share-buttons {
-            display: flex;
-            gap: 10px;
-        }
-        .share-btn {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: transform 0.2s;
-        }
-        .share-btn:hover { transform: translateY(-2px); }
-        .btn-whatsapp { background: #25d366; color: white; }
-        .btn-telegram { background: #0088cc; color: white; }
-        .btn-copy-link { background: white; color: #667eea; }
-        
-        .room-code {
-            text-align: center;
-            margin: 15px 0;
-        }
-        .code-display {
-            font-size: 2rem;
-            font-weight: 800;
-            letter-spacing: 8px;
-            color: #667eea;
-            background: #f0f2ff;
-            padding: 15px;
-            border-radius: 12px;
-            font-family: monospace;
-        }
-        .code-hint {
-            color: #888;
-            font-size: 0.8rem;
-            margin-top: 8px;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 30px;
-            color: #a0aec0;
-        }
-        
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: #333;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 50px;
-            font-size: 0.9rem;
-            opacity: 0;
-            transition: all 0.3s;
-            z-index: 1000;
-            white-space: nowrap;
-        }
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-        
-        .loading {
-            display: inline-block;
+
+        .social-link svg {
             width: 20px;
             height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
+            fill: currentColor;
+        }
+
+        .footer-text {
+            margin-top: 25px;
+            font-size: 0.75rem;
+            color: rgba(245, 240, 232, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .glow-ring {
+            position: absolute;
+            width: 200px;
+            height: 200px;
             border-radius: 50%;
-            border-top-color: white;
-            animation: spin 1s ease-in-out infinite;
+            border: 1px solid rgba(212, 168, 67, 0.1);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: ringExpand 3s ease-in-out infinite;
+            pointer-events: none;
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        
-        .tabs {
+
+        .glow-ring:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .glow-ring:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        @keyframes ringExpand {
+            0% {
+                width: 200px;
+                height: 200px;
+                opacity: 0.5;
+            }
+            100% {
+                width: 500px;
+                height: 500px;
+                opacity: 0;
+            }
+        }
+
+        .candle-glow {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 168, 67, 0.15), transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            animation: candleFlicker 2s ease-in-out infinite alternate;
+        }
+
+        .candle-glow:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .candle-glow:nth-child(2) {
+            top: 60%;
+            right: 5%;
+            animation-delay: 0.7s;
+        }
+
+        .candle-glow:nth-child(3) {
+            bottom: 10%;
+            left: 15%;
+            animation-delay: 1.4s;
+        }
+
+        @keyframes candleFlicker {
+            0% { opacity: 0.5; transform: scale(1); }
+            25% { opacity: 0.7; transform: scale(1.1); }
+            50% { opacity: 0.4; transform: scale(0.95); }
+            75% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        .cross-decoration {
+            position: absolute;
+            color: var(--gold);
+            opacity: 0.1;
+            font-size: 8rem;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .cross-decoration.top-left {
+            top: -30px;
+            left: -20px;
+            transform: rotate(-15deg);
+        }
+
+        .cross-decoration.bottom-right {
+            bottom: -30px;
+            right: -20px;
+            transform: rotate(15deg);
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(212, 168, 67, 0.1);
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            color: var(--gold);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .stars-container {
             display: flex;
-            background: #f0f2ff;
-            border-radius: 12px;
-            padding: 4px;
+            justify-content: center;
+            gap: 3px;
             margin-bottom: 15px;
         }
-        .tab {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            background: transparent;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-            color: #888;
-            transition: all 0.3s;
-        }
-        .tab.active {
-            background: white;
-            color: #667eea;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        
-        .join-section {
-            display: none;
-        }
-        .join-section.active {
-            display: block;
-        }
-        .join-input {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 1.5rem;
-            text-align: center;
-            letter-spacing: 10px;
-            font-weight: 700;
-            color: #667eea;
-            margin-bottom: 15px;
-            outline: none;
-        }
-        .join-input:focus {
-            border-color: #667eea;
-        }
-        .btn-join {
-            width: 100%;
-            padding: 15px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        
-        .expire-notice {
-            text-align: center;
+
+        .star {
+            color: var(--gold);
             font-size: 0.8rem;
-            color: #888;
-            margin-top: 10px;
+            animation: starTwinkle 2s ease-in-out infinite;
         }
-        
+
+        .star:nth-child(2) { animation-delay: 0.2s; }
+        .star:nth-child(3) { animation-delay: 0.4s; }
+        .star:nth-child(4) { animation-delay: 0.6s; }
+        .star:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .tiktok-watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 0.65rem;
+            color: rgba(245, 240, 232, 0.2);
+            letter-spacing: 1px;
+            z-index: 3;
+        }
+
         @media (max-width: 480px) {
-            h1 { font-size: 1.5rem; }
-            .file-name { max-width: 120px; }
-            .share-buttons { flex-direction: column; }
+            .card {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            .profile-name {
+                font-size: 1.3rem;
+            }
+            .cta-button {
+                padding: 14px 32px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .fade-in-up:nth-child(1) { animation-delay: 0.2s; }
+        .fade-in-up:nth-child(2) { animation-delay: 0.4s; }
+        .fade-in-up:nth-child(3) { animation-delay: 0.6s; }
+        .fade-in-up:nth-child(4) { animation-delay: 0.8s; }
+        .fade-in-up:nth-child(5) { animation-delay: 1s; }
+        .fade-in-up:nth-child(6) { animation-delay: 1.2s; }
+        .fade-in-up:nth-child(7) { animation-delay: 1.4s; }
+        .fade-in-up:nth-child(8) { animation-delay: 1.6s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .arrow-bounce {
+            display: block;
+            margin: 8px auto 0;
+            font-size: 1.2rem;
+            color: var(--gold);
+            opacity: 0.6;
+            animation: bounceDown 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bounceDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>📁 FileBridge</h1>
-        <p class="subtitle">iPhone ↔ Android sem complicação</p>
-        
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('send')">📤 Enviar</button>
-            <button class="tab" onclick="switchTab('receive')">📥 Receber</button>
-        </div>
-        
-        <!-- ABA ENVIAR -->
-        <div id="sendSection">
-            <div class="card">
-                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-                    <div class="upload-icon">📤</div>
-                    <div class="upload-text">Toque para selecionar arquivos</div>
-                    <div class="upload-hint">Vídeos, áudios, fotos</div>
-                    
-                    <div class="progress-container" id="progressContainer">
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="progressFill"></div>
-                        </div>
-                        <div class="progress-text" id="progressText">0%</div>
-                    </div>
-                </div>
-                <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple 
-                       onchange="handleFiles(this.files)">
-                
-                <div class="file-list" id="fileList">
-                    <div class="empty-state">
-                        <div style="font-size: 2.5rem;">📂</div>
-                        <p>Nenhum arquivo</p>
-                    </div>
+    <div class="bg-image"></div>
+
+    <div class="candle-glow"></div>
+    <div class="candle-glow"></div>
+    <div class="candle-glow"></div>
+
+    <div class="particles-container" id="particles"></div>
+
+    <div class="main-container">
+        <div class="card">
+            <div class="cross-decoration top-left">✝</div>
+            <div class="cross-decoration bottom-right">✝</div>
+
+            <div class="glow-ring"></div>
+            <div class="glow-ring"></div>
+            <div class="glow-ring"></div>
+
+            <svg class="ornament-top fade-in-up" viewBox="0 0 120 30" fill="none">
+                <path d="M0 15 Q15 0 30 15 Q45 30 60 15 Q75 0 90 15 Q105 30 120 15" stroke="#d4a843" stroke-width="0.5" fill="none" opacity="0.5"/>
+                <circle cx="60" cy="15" r="3" fill="#d4a843" opacity="0.4"/>
+                <circle cx="30" cy="15" r="2" fill="#d4a843" opacity="0.3"/>
+                <circle cx="90" cy="15" r="2" fill="#d4a843" opacity="0.3"/>
+            </svg>
+
+            <div class="verified-badge fade-in-up">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#d4a843">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+                Perfil Verificado
+            </div>
+
+            <div class="profile-image-wrapper fade-in-up">
+                <div class="profile-image">
+                    <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1a0a2e"/>
+                                <stop offset="100%" style="stop-color:#2d1b4e"/>
+                            </linearGradient>
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#f0d078"/>
+                                <stop offset="50%" style="stop-color:#d4a843"/>
+                                <stop offset="100%" style="stop-color:#a07828"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="70" cy="70" r="70" fill="url(#bgGrad)"/>
+                        <text x="70" y="55" text-anchor="middle" font-family="Cinzel, serif" font-size="14" fill="url(#goldGrad)" font-weight="700">✝ SÃO</text>
+                        <text x="70" y="78" text-anchor="middle" font-family="Cinzel, serif" font-size="16" fill="url(#goldGrad)" font-weight="700">CIPRIANO</text>
+                        <text x="70" y="100" text-anchor="middle" font-family="Cinzel, serif" font-size="14" fill="url(#goldGrad)" font-weight="700">PODEROSO</text>
+                        <line x1="30" y1="108" x2="110" y2="108" stroke="url(#goldGrad)" stroke-width="0.5" opacity="0.4"/>
+                        <text x="70" y="122" text-anchor="middle" font-family="Lora, serif" font-size="8" fill="#d4a843" opacity="0.6" font-style="italic">Fé • Proteção • Luz</text>
+                    </svg>
                 </div>
             </div>
-            
-            <div class="card share-card" id="shareCard" style="display: none;">
-                <div class="share-title">🔗 Link de Compartilhamento</div>
-                <div class="room-code">
-                    <div class="code-display" id="roomCode">----</div>
-                    <div class="code-hint">Digite este código no outro dispositivo</div>
-                </div>
-                <div class="share-url" id="shareUrl"></div>
-                <div class="share-buttons">
-                    <button class="share-btn btn-whatsapp" onclick="shareWhatsApp()">WhatsApp</button>
-                    <button class="share-btn btn-telegram" onclick="shareTelegram()">Telegram</button>
-                    <button class="share-btn btn-copy-link" onclick="copyLink()">Copiar Link</button>
-                </div>
-                <div class="expire-notice">⏰ Arquivos expiram em 24 horas</div>
+
+            <h1 class="profile-name fade-in-up">São Cipriano Poderoso</h1>
+            <p class="profile-subtitle fade-in-up">Fé · Proteção · Luz</p>
+
+            <div class="stars-container fade-in-up">
+                <span class="star">✦</span>
+                <span class="star">✦</span>
+                <span class="star">✦</span>
+                <span class="star">✦</span>
+                <span class="star">✦</span>
             </div>
-        </div>
-        
-        <!-- ABA RECEBER -->
-        <div id="receiveSection" class="join-section">
-            <div class="card">
-                <h3 style="margin-bottom: 15px; color: #333;">📥 Acessar Arquivos</h3>
-                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
-                    Digite o código de 4 dígitos ou cole o link completo:
+
+            <div class="divider fade-in-up"></div>
+
+            <div class="message-box fade-in-up">
+                <div class="quote-icon">❝</div>
+                <p class="message-text">
+                    Que a <strong>proteção divina</strong> ilumine o seu caminho. 
+                    Aqui você encontra <strong>artigos sagrados</strong> e produtos de fé 
+                    para fortalecer sua espiritualidade e trazer <strong>paz e proteção</strong> ao seu lar.
                 </p>
-                <input type="text" class="join-input" id="joinInput" placeholder="1234" maxlength="4">
-                <button class="btn-join" onclick="joinRoom()">Acessar Arquivos</button>
             </div>
-            
-            <div class="card" id="receivedFiles" style="display: none;">
-                <h3 style="margin-bottom: 15px; color: #333;">📁 Arquivos Disponíveis</h3>
-                <div id="receivedList"></div>
+
+            <p class="blessing-text fade-in-up">✝ Deus abençoe você ✝</p>
+
+            <div class="cta-section fade-in-up">
+                <p class="cta-text">
+                    Toque no botão abaixo e descubra<br>
+                    <span>✨ Produtos Sagrados de Fé e Proteção ✨</span>
+                </p>
+                <a href="https://seu-link-aqui.com" target="_blank" rel="noopener noreferrer" class="cta-button" id="ctaButton">
+                    <span>VER PRODUTOS SAGRADOS</span>
+                    <span class="arrow">→</span>
+                </a>
+                <span class="arrow-bounce">⌄</span>
             </div>
+
+            <div class="divider fade-in-up"></div>
+
+            <div class="social-links fade-in-up">
+                <a href="#" class="social-link" title="TikTok" aria-label="TikTok">
+                    <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1 0-5.78 2.92 2.92 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                </a>
+                <a href="#" class="social-link" title="Instagram" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                </a>
+                <a href="#" class="social-link" title="WhatsApp" aria-label="WhatsApp">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                </a>
+            </div>
+
+            <p class="footer-text fade-in-up">São Cipriano Poderoso © 2026</p>
         </div>
     </div>
-    
-    <div class="toast" id="toast"></div>
+
+    <div class="tiktok-watermark">São Cipriano Poderoso ✝</div>
 
     <script>
-        // ==================== CONFIGURAÇÃO FIREBASE ====================
-        // ⚠️ SUBSTITUA ESTES VALORES PELOS SEUS DO FIREBASE CONSOLE
-        const firebaseConfig = {
-            apiKey: "SUA_API_KEY",
-            authDomain: "SEU_PROJETO.firebaseapp.com",
-            projectId: "SEU_PROJETO",
-            storageBucket: "SEU_PROJETO.appspot.com",
-            messagingSenderId: "SEU_SENDER_ID",
-            appId: "SEU_APP_ID"
-        };
-        
-        // Inicializar Firebase (se configurado)
-        let db, storage;
-        let firebaseInitialized = false;
-        
-        try {
-            if (firebaseConfig.apiKey !== "SUA_API_KEY") {
-                firebase.initializeApp(firebaseConfig);
-                db = firebase.firestore();
-                storage = firebase.storage();
-                firebaseInitialized = true;
-                console.log("Firebase conectado!");
-            }
-        } catch(e) {
-            console.log("Firebase não configurado:", e);
+        // Generate floating particles
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 30;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 3 + 1;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            particle.style.animationDelay = (Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
         }
-        
-        // ==================== VARIÁVEIS GLOBAIS ====================
-        let currentRoom = null;
-        let uploadedFiles = [];
-        
-        // ==================== FUNÇÕES DE INTERFACE ====================
-        function switchTab(tab) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
+
+        // CTA button click tracking and redirect
+        const ctaButton = document.getElementById('ctaButton');
+        ctaButton.addEventListener('click', function(e) {
+            e.preventDefault();
             
-            if (tab === 'send') {
-                document.getElementById('sendSection').style.display = 'block';
-                document.getElementById('receiveSection').classList.remove('active');
-            } else {
-                document.getElementById('sendSection').style.display = 'none';
-                document.getElementById('receiveSection').classList.add('active');
-            }
-        }
-        
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-        
-        function generateRoomCode() {
-            return Math.floor(1000 + Math.random() * 9000).toString();
-        }
-        
-        function formatSize(bytes) {
-            if (bytes === 0) return '0 B';
-            const k = 1024;
-            const sizes = ['B', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-        }
-        
-        function getFileIcon(type) {
-            if (type.startsWith('video/')) return { icon: '🎬', class: 'video-icon' };
-            if (type.startsWith('audio/')) return { icon: '🎵', class: 'audio-icon' };
-            if (type.startsWith('image/')) return { icon: '🖼️', class: 'image-icon' };
-            return { icon: '📄', class: 'image-icon' };
-        }
-        
-        // ==================== UPLOAD COM FIREBASE ====================
-        async function handleFiles(files) {
-            if (!files.length) return;
+            // Add click animation
+            this.style.transform = 'scale(0.95)';
             
-            if (!firebaseInitialized) {
-                showToast('⚠️ Configure o Firebase primeiro! Veja as instruções.');
-                return;
-            }
+            setTimeout(() => {
+                this.style.transform = '';
+                // Redirect to the product link
+                window.open('https://linkfly.to/80424EmmFeL', '_blank');
+            }, 200);
+        });
+
+        // Subtle parallax on mouse move
+        document.addEventListener('mousemove', function(e) {
+            const card = document.querySelector('.card');
+            const rect = card.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const deltaX = (e.clientX - centerX) / 50;
+            const deltaY = (e.clientY - centerY) / 50;
             
-            const uploadArea = document.getElementById('uploadArea');
-            const progressContainer = document.getElementById('progressContainer');
-            const progressFill = document.getElementById('progressFill');
-            const progressText = document.getElementById('progressText');
-            
-            uploadArea.classList.add('uploading');
-            progressContainer.style.display = 'block';
-            
-            // Gerar código da sala se não existir
-            if (!currentRoom) {
-                currentRoom = generateRoomCode();
-                document.getElementById('roomCode').textContent = currentRoom;
-                document.getElementById('shareUrl').textContent = window.location.origin + window.location.pathname + '?room=' + currentRoom;
-                document.getElementById('shareCard').style.display = 'block';
-            }
-            
-            const totalFiles = files.length;
-            let completedFiles = 0;
-            
-            for (let file of files) {
-                try {
-                    const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-                    const storageRef = storage.ref(`rooms/${currentRoom}/${fileId}_${file.name}`);
-                    
-                    // Upload com progresso
-                    const uploadTask = storageRef.put(file);
-                    
-                    await new Promise((resolve, reject) => {
-                        uploadTask.on('state_changed',
-                            (snapshot) => {
-                                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-                                progressFill.style.width = progress + '%';
-                                progressText.textContent = `Enviando ${completedFiles + 1}/${totalFiles}... ${Math.round(progress)}%`;
-                            },
-                            (error) => reject(error),
-                            () => resolve()
-                        );
-                    });
-                    
-                    // Obter URL de download
-                    const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
-                    
-                    // Salvar metadados no Firestore
-                    await db.collection('rooms').doc(currentRoom).collection('files').doc(fileId).set({
-                        name: file.name,
-                        type: file.type,
-                        size: file.size,
-                        url: downloadURL,
-                        path: `rooms/${currentRoom}/${fileId}_${file.name}`,
-                        uploadedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                    
-                    // Salvar também na sala principal para expiração
-                    await db.collection('rooms').doc(currentRoom).set({
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        expiresAt: firebase.firestore.Timestamp.fromDate(new Date
+            card.style.transform = `perspective(1000px) rotateY(${deltaX * 0.3}deg) rotateX(${-deltaY * 0.3}deg)`;
+        });
+
+        document.addEventListener('mouseleave', function() {
+            const card = document.querySelector('.card');
+            card.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+            card.style.transition = 'transform 0.5s ease';
+            setTimeout(() => {
+                card.style.transition = '';
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+
