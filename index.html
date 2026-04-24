@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>FileBridge - Transferência Rápida</title>
+    <title>FileBridge - Transferência entre Dispositivos</title>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -13,77 +16,103 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 15px;
             color: white;
         }
         .container {
             width: 100%;
             max-width: 500px;
-            margin-top: 30px;
+            margin-top: 20px;
         }
         h1 {
             text-align: center;
-            font-size: 2rem;
-            margin-bottom: 10px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
         }
         .subtitle {
             text-align: center;
             opacity: 0.9;
-            margin-bottom: 30px;
-            font-size: 0.95rem;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
         }
         .card {
             background: rgba(255,255,255,0.95);
             border-radius: 20px;
-            padding: 25px;
+            padding: 20px;
             color: #333;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
         .upload-area {
             border: 3px dashed #667eea;
             border-radius: 15px;
-            padding: 40px 20px;
+            padding: 35px 15px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s;
             background: #f8f9ff;
+            position: relative;
+            overflow: hidden;
         }
-        .upload-area:hover, .upload-area.dragover {
+        .upload-area:hover {
             background: #eef1ff;
             border-color: #764ba2;
-            transform: scale(1.02);
         }
-        .upload-area i {
-            font-size: 3rem;
-            color: #667eea;
+        .upload-area.uploading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .upload-icon {
+            font-size: 2.5rem;
             margin-bottom: 10px;
-            display: block;
         }
         .upload-text {
             color: #555;
-            font-size: 1.1rem;
+            font-size: 1rem;
             font-weight: 600;
         }
         .upload-hint {
             color: #888;
-            font-size: 0.85rem;
-            margin-top: 8px;
+            font-size: 0.8rem;
+            margin-top: 6px;
         }
         input[type="file"] { display: none; }
         
-        .file-list {
-            margin-top: 20px;
+        .progress-container {
+            margin-top: 15px;
+            display: none;
         }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #667eea;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        
+        .file-list { margin-top: 15px; }
         .file-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: #f0f2ff;
-            padding: 15px;
+            padding: 12px;
             border-radius: 12px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             animation: slideIn 0.3s ease;
         }
         @keyframes slideIn {
@@ -93,101 +122,136 @@
         .file-info {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex: 1;
             min-width: 0;
         }
         .file-icon {
-            width: 45px;
-            height: 45px;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            font-size: 1.3rem;
             flex-shrink: 0;
         }
-        .video-icon { background: #ff6b6b; color: white; }
-        .audio-icon { background: #4ecdc4; color: white; }
-        .file-details {
-            min-width: 0;
-        }
+        .video-icon { background: #ff6b6b; }
+        .audio-icon { background: #4ecdc4; }
+        .image-icon { background: #feca57; }
+        .file-details { min-width: 0; }
         .file-name {
             font-weight: 600;
             color: #333;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 200px;
+            max-width: 180px;
+            font-size: 0.9rem;
         }
         .file-size {
             color: #888;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             margin-top: 2px;
         }
         .file-actions {
             display: flex;
-            gap: 8px;
+            gap: 6px;
         }
         .btn {
-            padding: 8px 16px;
+            padding: 8px 12px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 600;
             transition: all 0.2s;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
         }
         .btn-download {
             background: #667eea;
             color: white;
         }
-        .btn-download:hover { background: #5a67d8; }
-        .btn-share {
+        .btn-copy {
             background: #48bb78;
             color: white;
         }
-        .btn-share:hover { background: #38a169; }
         .btn-remove {
             background: #fc8181;
             color: white;
             padding: 8px;
         }
-        .btn-remove:hover { background: #f56565; }
         
-        .qr-section {
-            text-align: center;
+        .share-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
             margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #e2e8f0;
         }
-        .qr-code {
-            width: 150px;
-            height: 150px;
-            margin: 10px auto;
-            background: white;
-            padding: 10px;
+        .share-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .share-url {
+            background: rgba(255,255,255,0.2);
+            padding: 12px;
             border-radius: 10px;
-        }
-        .url-display {
-            background: #edf2f7;
-            padding: 10px;
-            border-radius: 8px;
             font-family: monospace;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             word-break: break-all;
-            color: #4a5568;
-            margin-top: 10px;
-            user-select: all;
+            margin-bottom: 10px;
+            border: 2px dashed rgba(255,255,255,0.3);
+        }
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .share-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s;
+        }
+        .share-btn:hover { transform: translateY(-2px); }
+        .btn-whatsapp { background: #25d366; color: white; }
+        .btn-telegram { background: #0088cc; color: white; }
+        .btn-copy-link { background: white; color: #667eea; }
+        
+        .room-code {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .code-display {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 8px;
+            color: #667eea;
+            background: #f0f2ff;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: monospace;
+        }
+        .code-hint {
+            color: #888;
+            font-size: 0.8rem;
+            margin-top: 8px;
         }
         
         .empty-state {
             text-align: center;
-            padding: 40px;
+            padding: 30px;
             color: #a0aec0;
         }
         
@@ -204,289 +268,212 @@
             opacity: 0;
             transition: all 0.3s;
             z-index: 1000;
+            white-space: nowrap;
         }
         .toast.show {
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
         
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background: #e2e8f0;
-            border-radius: 2px;
-            margin-top: 10px;
-            overflow: hidden;
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .tabs {
+            display: flex;
+            background: #f0f2ff;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 15px;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #888;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .join-section {
             display: none;
         }
-        .progress-fill {
-            height: 100%;
+        .join-section.active {
+            display: block;
+        }
+        .join-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            text-align: center;
+            letter-spacing: 10px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        .join-input:focus {
+            border-color: #667eea;
+        }
+        .btn-join {
+            width: 100%;
+            padding: 15px;
             background: #667eea;
-            width: 0%;
-            transition: width 0.3s;
-            border-radius: 2px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .expire-notice {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
         }
         
         @media (max-width: 480px) {
             h1 { font-size: 1.5rem; }
-            .card { padding: 20px; }
             .file-name { max-width: 120px; }
+            .share-buttons { flex-direction: column; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>📁 FileBridge</h1>
-        <p class="subtitle">Transferência direta entre qualquer dispositivo</p>
+        <p class="subtitle">iPhone ↔ Android sem complicação</p>
         
-        <div class="card">
-            <div class="upload-area" onclick="document.getElementById('fileInput').click()" 
-                 ondragover="event.preventDefault();this.classList.add('dragover')" 
-                 ondragleave="this.classList.remove('dragover')"
-                 ondrop="handleDrop(event)">
-                <span style="font-size: 3rem;">📤</span>
-                <div class="upload-text">Toque para selecionar arquivos</div>
-                <div class="upload-hint">Vídeos, áudios, fotos — até 500MB</div>
-                <div class="progress-bar" id="progressBar">
-                    <div class="progress-fill" id="progressFill"></div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('send')">📤 Enviar</button>
+            <button class="tab" onclick="switchTab('receive')">📥 Receber</button>
+        </div>
+        
+        <!-- ABA ENVIAR -->
+        <div id="sendSection">
+            <div class="card">
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Toque para selecionar arquivos</div>
+                    <div class="upload-hint">Vídeos, áudios, fotos</div>
+                    
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">0%</div>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple 
+                       onchange="handleFiles(this.files)">
+                
+                <div class="file-list" id="fileList">
+                    <div class="empty-state">
+                        <div style="font-size: 2.5rem;">📂</div>
+                        <p>Nenhum arquivo</p>
+                    </div>
                 </div>
             </div>
-            <input type="file" id="fileInput" accept="video/*,audio/*,image/*" multiple 
-                   onchange="handleFiles(this.files)">
             
-            <div class="file-list" id="fileList">
-                <div class="empty-state">
-                    <span style="font-size: 3rem;">📂</span>
-                    <p>Nenhum arquivo ainda</p>
-                    <p style="font-size: 0.85rem; margin-top: 5px;">Os arquivos aparecerão aqui</p>
+            <div class="card share-card" id="shareCard" style="display: none;">
+                <div class="share-title">🔗 Link de Compartilhamento</div>
+                <div class="room-code">
+                    <div class="code-display" id="roomCode">----</div>
+                    <div class="code-hint">Digite este código no outro dispositivo</div>
                 </div>
+                <div class="share-url" id="shareUrl"></div>
+                <div class="share-buttons">
+                    <button class="share-btn btn-whatsapp" onclick="shareWhatsApp()">WhatsApp</button>
+                    <button class="share-btn btn-telegram" onclick="shareTelegram()">Telegram</button>
+                    <button class="share-btn btn-copy-link" onclick="copyLink()">Copiar Link</button>
+                </div>
+                <div class="expire-notice">⏰ Arquivos expiram em 24 horas</div>
             </div>
         </div>
         
-        <div class="card" id="shareCard" style="display: none;">
-            <h3 style="margin-bottom: 15px; color: #333;">🔗 Compartilhar este dispositivo</h3>
-            <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
-                Acesse esta mesma página no outro dispositivo para baixar os arquivos:
-            </p>
-            <div class="url-display" id="urlDisplay"></div>
-            <button class="btn btn-share" onclick="copyUrl()" style="width: 100%; margin-top: 10px; justify-content: center;">
-                📋 Copiar Link
-            </button>
+        <!-- ABA RECEBER -->
+        <div id="receiveSection" class="join-section">
+            <div class="card">
+                <h3 style="margin-bottom: 15px; color: #333;">📥 Acessar Arquivos</h3>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">
+                    Digite o código de 4 dígitos ou cole o link completo:
+                </p>
+                <input type="text" class="join-input" id="joinInput" placeholder="1234" maxlength="4">
+                <button class="btn-join" onclick="joinRoom()">Acessar Arquivos</button>
+            </div>
+            
+            <div class="card" id="receivedFiles" style="display: none;">
+                <h3 style="margin-bottom: 15px; color: #333;">📁 Arquivos Disponíveis</h3>
+                <div id="receivedList"></div>
+            </div>
         </div>
     </div>
     
     <div class="toast" id="toast"></div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
-        // Armazenamento em memória (volátil, mas funciona para sessão)
-        const fileStorage = {};
-        let fileCounter = 0;
+        // ==================== CONFIGURAÇÃO FIREBASE ====================
+        // ⚠️ SUBSTITUA ESTES VALORES PELOS SEUS DO FIREBASE CONSOLE
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJETO",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
         
-        // Carregar do localStorage se houver
-        function loadFromStorage() {
-            const saved = localStorage.getItem('filebridge_files');
-            if (saved) {
-                const files = JSON.parse(saved);
-                files.forEach(f => {
-                    // Recriar blob a partir de base64
-                    const byteCharacters = atob(f.data);
-                    const byteNumbers = new Array(byteCharacters.length);
-                    for (let i = 0; i < byteCharacters.length; i++) {
-                        byteNumbers[i] = byteCharacters.charCodeAt(i);
-                    }
-                    const byteArray = new Uint8Array(byteNumbers);
-                    const blob = new Blob([byteArray], { type: f.type });
-                    const url = URL.createObjectURL(blob);
-                    
-                    fileStorage[f.id] = {
-                        name: f.name,
-                        type: f.type,
-                        size: f.size,
-                        url: url,
-                        blob: blob,
-                        date: f.date
-                    };
-                });
-                fileCounter = Math.max(...Object.keys(fileStorage).map(Number), 0) + 1;
-                renderFiles();
+        // Inicializar Firebase (se configurado)
+        let db, storage;
+        let firebaseInitialized = false;
+        
+        try {
+            if (firebaseConfig.apiKey !== "SUA_API_KEY") {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                storage = firebase.storage();
+                firebaseInitialized = true;
+                console.log("Firebase conectado!");
             }
+        } catch(e) {
+            console.log("Firebase não configurado:", e);
         }
         
-        function saveToStorage() {
-            const files = Object.entries(fileStorage).map(([id, file]) => {
-                // Converter blob para base64
-                return new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => {
-                        const base64 = reader.result.split(',')[1];
-                        resolve({
-                            id: id,
-                            name: file.name,
-                            type: file.type,
-                            size: file.size,
-                            data: base64,
-                            date: file.date
-                        });
-                    };
-                    reader.readAsDataURL(file.blob);
-                });
-            });
+        // ==================== VARIÁVEIS GLOBAIS ====================
+        let currentRoom = null;
+        let uploadedFiles = [];
+        
+        // ==================== FUNÇÕES DE INTERFACE ====================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
             
-            Promise.all(files).then(data => {
-                try {
-                    localStorage.setItem('filebridge_files', JSON.stringify(data));
-                } catch(e) {
-                    showToast('Armazenamento cheio! Remova arquivos antigos.');
-                }
-            });
-        }
-        
-        function handleDrop(e) {
-            e.preventDefault();
-            e.currentTarget.classList.remove('dragover');
-            handleFiles(e.dataTransfer.files);
-        }
-        
-        function handleFiles(files) {
-            if (!files.length) return;
-            
-            const progressBar = document.getElementById('progressBar');
-            const progressFill = document.getElementById('progressFill');
-            progressBar.style.display = 'block';
-            
-            Array.from(files).forEach((file, index) => {
-                setTimeout(() => {
-                    const id = ++fileCounter;
-                    const url = URL.createObjectURL(file);
-                    
-                    fileStorage[id] = {
-                        name: file.name,
-                        type: file.type,
-                        size: file.size,
-                        url: url,
-                        blob: file,
-                        date: new Date().toISOString()
-                    };
-                    
-                    progressFill.style.width = ((index + 1) / files.length * 100) + '%';
-                    
-                    if (index === files.length - 1) {
-                        setTimeout(() => {
-                            progressBar.style.display = 'none';
-                            progressFill.style.width = '0%';
-                        }, 500);
-                    }
-                    
-                    renderFiles();
-                    saveToStorage();
-                    showToast(`✅ ${file.name} adicionado!`);
-                }, index * 100);
-            });
-        }
-        
-        function formatSize(bytes) {
-            if (bytes === 0) return '0 Bytes';
-            const k = 1024;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-        }
-        
-        function getFileIcon(type) {
-            if (type.startsWith('video/')) return { icon: '🎬', class: 'video-icon' };
-            if (type.startsWith('audio/')) return { icon: '🎵', class: 'audio-icon' };
-            if (type.startsWith('image/')) return { icon: '🖼️', class: 'audio-icon' };
-            return { icon: '📄', class: 'audio-icon' };
-        }
-        
-        function renderFiles() {
-            const list = document.getElementById('fileList');
-            const files = Object.entries(fileStorage);
-            
-            if (files.length === 0) {
-                list.innerHTML = `
-                    <div class="empty-state">
-                        <span style="font-size: 3rem;">📂</span>
-                        <p>Nenhum arquivo ainda</p>
-                        <p style="font-size: 0.85rem; margin-top: 5px;">Os arquivos aparecerão aqui</p>
-                    </div>`;
-                document.getElementById('shareCard').style.display = 'none';
-                return;
-            }
-            
-            list.innerHTML = files.map(([id, file]) => {
-                const icon = getFileIcon(file.type);
-                return `
-                    <div class="file-item">
-                        <div class="file-info">
-                            <div class="file-icon ${icon.class}">${icon.icon}</div>
-                            <div class="file-details">
-                                <div class="file-name" title="${file.name}">${file.name}</div>
-                                <div class="file-size">${formatSize(file.size)}</div>
-                            </div>
-                        </div>
-                        <div class="file-actions">
-                            <a href="${file.url}" download="${file.name}" class="btn btn-download">
-                                ⬇️
-                            </a>
-                            <button class="btn btn-share" onclick="shareFile('${id}')" title="Compartilhar">
-                                🔗
-                            </button>
-                            <button class="btn btn-remove" onclick="removeFile('${id}')" title="Remover">
-                                ✕
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-            
-            // Mostrar card de compartilhamento
-            document.getElementById('shareCard').style.display = 'block';
-            document.getElementById('urlDisplay').textContent = window.location.href;
-        }
-        
-        function removeFile(id) {
-            if (fileStorage[id]) {
-                URL.revokeObjectURL(fileStorage[id].url);
-                delete fileStorage[id];
-                renderFiles();
-                saveToStorage();
-                showToast('🗑️ Arquivo removido');
-            }
-        }
-        
-        async function shareFile(id) {
-            const file = fileStorage[id];
-            if (!file) return;
-            
-            if (navigator.share && navigator.canShare) {
-                try {
-                    await navigator.share({
-                        files: [new File([file.blob], file.name, { type: file.type })],
-                        title: file.name
-                    });
-                } catch(e) {
-                    // Usuário cancelou ou não suportado
-                }
+            if (tab === 'send') {
+                document.getElementById('sendSection').style.display = 'block';
+                document.getElementById('receiveSection').classList.remove('active');
             } else {
-                copyUrl();
+                document.getElementById('sendSection').style.display = 'none';
+                document.getElementById('receiveSection').classList.add('active');
             }
-        }
-        
-        function copyUrl() {
-            navigator.clipboard.writeText(window.location.href).then(() => {
-                showToast('🔗 Link copiado! Cole no outro dispositivo.');
-            }).catch(() => {
-                // Fallback
-                const input = document.createElement('input');
-                input.value = window.location.href;
-                document.body.appendChild(input);
-                input.select();
-                document.execCommand('copy');
-                document.body.removeChild(input);
-                showToast('🔗 Link copiado! Cole no outro dispositivo.');
-            });
         }
         
         function showToast(message) {
@@ -496,15 +483,87 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
         
-        // Inicializar
-        loadFromStorage();
-        
-        // Se for a primeira vez, mostrar dica
-        if (Object.keys(fileStorage).length === 0) {
-            setTimeout(() => {
-                showToast('👆 Toque acima para enviar seu primeiro arquivo!');
-            }, 1000);
+        function generateRoomCode() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
         }
-    </script>
-</body>
-</html>
+        
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+        
+        function getFileIcon(type) {
+            if (type.startsWith('video/')) return { icon: '🎬', class: 'video-icon' };
+            if (type.startsWith('audio/')) return { icon: '🎵', class: 'audio-icon' };
+            if (type.startsWith('image/')) return { icon: '🖼️', class: 'image-icon' };
+            return { icon: '📄', class: 'image-icon' };
+        }
+        
+        // ==================== UPLOAD COM FIREBASE ====================
+        async function handleFiles(files) {
+            if (!files.length) return;
+            
+            if (!firebaseInitialized) {
+                showToast('⚠️ Configure o Firebase primeiro! Veja as instruções.');
+                return;
+            }
+            
+            const uploadArea = document.getElementById('uploadArea');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            uploadArea.classList.add('uploading');
+            progressContainer.style.display = 'block';
+            
+            // Gerar código da sala se não existir
+            if (!currentRoom) {
+                currentRoom = generateRoomCode();
+                document.getElementById('roomCode').textContent = currentRoom;
+                document.getElementById('shareUrl').textContent = window.location.origin + window.location.pathname + '?room=' + currentRoom;
+                document.getElementById('shareCard').style.display = 'block';
+            }
+            
+            const totalFiles = files.length;
+            let completedFiles = 0;
+            
+            for (let file of files) {
+                try {
+                    const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    const storageRef = storage.ref(`rooms/${currentRoom}/${fileId}_${file.name}`);
+                    
+                    // Upload com progresso
+                    const uploadTask = storageRef.put(file);
+                    
+                    await new Promise((resolve, reject) => {
+                        uploadTask.on('state_changed',
+                            (snapshot) => {
+                                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                                progressFill.style.width = progress + '%';
+                                progressText.textContent = `Enviando ${completedFiles + 1}/${totalFiles}... ${Math.round(progress)}%`;
+                            },
+                            (error) => reject(error),
+                            () => resolve()
+                        );
+                    });
+                    
+                    // Obter URL de download
+                    const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
+                    
+                    // Salvar metadados no Firestore
+                    await db.collection('rooms').doc(currentRoom).collection('files').doc(fileId).set({
+                        name: file.name,
+                        type: file.type,
+                        size: file.size,
+                        url: downloadURL,
+                        path: `rooms/${currentRoom}/${fileId}_${file.name}`,
+                        uploadedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    
+                    // Salvar também na sala principal para expiração
+                    await db.collection('rooms').doc(currentRoom).set({
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        expiresAt: firebase.firestore.Timestamp.fromDate(new Date
